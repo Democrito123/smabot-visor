@@ -464,7 +464,13 @@ function render(sym){
     const lastCandleT = S.candles[S.candles.length-1].t;
     const end = t.exit_t || Math.max(lastCandleT, t.entry_t);
     const endPrice = t.exit_p ?? S.candles[S.candles.length-1].c;
-    const endBarT = barTimeFor(S.candles, end);
+    let endBarT = barTimeFor(S.candles, end);
+    // 28-dic: si entra y sale en la MISMA vela, la línea termina en la vela siguiente (si no, solo se veía el
+    // punto de entrada y no la diagonal hacia la salida)
+    if(t.exit_t && endBarT <= entryBarT){
+      const sig = S.candles.find(c => c.t > entryBarT);
+      endBarT = sig ? sig.t : entryBarT + 900;
+    }
     const pts = [{time:entryBarT, value:t.entry_p}];
     if(endBarT > entryBarT) pts.push({time:endBarT, value:endPrice});
     const isWin = t.pnl >= 0;
